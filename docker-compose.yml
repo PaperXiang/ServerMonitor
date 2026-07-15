@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-servermonitor}
+      POSTGRES_USER: ${POSTGRES_USER:-servermonitor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-database-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-33004}:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-servermonitor}:${POSTGRES_PASSWORD:-change-this-database-password}@postgres:5432/${POSTGRES_DB:-servermonitor}
+      POLL_INTERVAL_MS: ${POLL_INTERVAL_MS:-30000}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      SERVERS_JSON: ${SERVERS_JSON:-}
+      MC_SERVER_ID: ${MC_SERVER_ID:-main-server}
+      MC_SERVER_NAME: ${MC_SERVER_NAME:-Survival Server}
+      MC_SERVER_HOST: ${MC_SERVER_HOST:-host.docker.internal}
+      MC_SERVER_PORT: ${MC_SERVER_PORT:-25565}
+      MC_SERVER_DISPLAY_ADDRESS: ${MC_SERVER_DISPLAY_ADDRESS:-play.example.com}
+      MC_SERVER_DESCRIPTION: ${MC_SERVER_DESCRIPTION:-A Minecraft community server}
+      MC_SERVER_CATEGORY: ${MC_SERVER_CATEGORY:-Minecraft Network}
+      MC_SERVER_ACCENT: "${MC_SERVER_ACCENT:-#45d483}"
+      MC_RCON_HOST: ${MC_RCON_HOST:-host.docker.internal}
+      MC_RCON_PORT: ${MC_RCON_PORT:-25575}
+      MC_RCON_PASSWORD: ${MC_RCON_PASSWORD:?Set MC_RCON_PASSWORD in .env}
+      MC_TPS_COMMAND: ${MC_TPS_COMMAND:-tps}
+      MC_TPS_PARSER: ${MC_TPS_PARSER:-bukkit}
+      MC_TPS_REGEX: ${MC_TPS_REGEX:-}
+      MC_TPS_CAPTURE_GROUP: ${MC_TPS_CAPTURE_GROUP:-1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # For multiple servers, copy config/servers.example.json to config/servers.json
+    # and uncomment the following volume. File configuration takes priority.
+    # volumes:
+    #   - ./config/servers.json:/app/config/servers.json:ro
+
+volumes:
+  postgres_data:

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "survival",
+    "name": "生存服务器",
+    "host": "host.docker.internal",
+    "port": 25565,
+    "displayAddress": "play.example.com",
+    "description": "原版生存与社区建筑服务器",
+    "category": "SURVIVAL",
+    "accent": "#45d483",
+    "statusTimeoutMs": 5000,
+    "rcon": {
+      "host": "host.docker.internal",
+      "port": 25575,
+      "password": "replace-with-a-strong-password",
+      "timeoutMs": 5000
+    },
+    "tps": {
+      "command": "tps",
+      "parser": "bukkit"
+    }
+  },
+  {
+    "id": "forge-modpack",
+    "name": "Forge 模组服",
+    "host": "192.168.1.20",
+    "port": 25566,
+    "displayAddress": "mod.example.com",
+    "description": "Forge 模组整合包服务器",
+    "category": "MODDED",
+    "accent": "#8b7cf6",
+    "rcon": {
+      "host": "192.168.1.20",
+      "port": 25576,
+      "password": "replace-with-a-strong-password"
+    },
+    "tps": {
+      "command": "spark tps",
+      "parser": "spark"
+    }
+  },
+  {
+    "id": "custom-server",
+    "name": "自定义核心服务器",
+    "host": "192.168.1.30",
+    "port": 25567,
+    "displayAddress": "custom.example.com",
+    "description": "使用自定义 TPS 返回格式",
+    "category": "CUSTOM",
+    "accent": "#f0b255",
+    "rcon": {
+      "port": 25577,
+      "password": "replace-with-a-strong-password"
+    },
+    "tps": {
+      "command": "performance",
+      "parser": "regex",
+      "regex": "Current TPS\\s*[:=]\\s*([0-9]+(?:\\.[0-9]+)?)",
+      "captureGroup": 1
+    }
+  }
+]
